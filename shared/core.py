@@ -28,32 +28,30 @@ def get_k_rings(distance_meters: int, h3_resolution: int) -> int:
 
 def sanitize_col_name(name) -> str:
     """
-    Converts an LGU display name into a Delta-safe column name.
+    Converts an LGU display name into a Delta-safe, ASCII-only column name.
 
-    Handles both string names and numeric (float/int) names that may appear
-    when LGU names are read from data sources with loose typing.
+    Handles string names, numeric (float/int) names, and non-ASCII names
+    (e.g. Vietnamese diacritics) by transliterating to plain ASCII first.
 
     Rules applied (in order):
       1. Convert to string (handles float/int inputs)
-      2. If the value looks like a float with a .0 suffix, strip it (e.g. 123.0 → "123")
-      3. Strip leading/trailing whitespace
-      4. Replace any character that is not alphanumeric or underscore with underscore
-      5. Collapse consecutive underscores to a single one
-      6. Strip leading/trailing underscores
-      7. Prefix with 'lgu_' so the name never starts with a digit
-
-    Examples:
-      "Kapiri Mposhi"  → "lgu_Kapiri_Mposhi"
-      "Choma (East)"   → "lgu_Choma_East"
-      "Lusaka"         → "lgu_Lusaka"
-      3.0              → "lgu_3"
-      42               → "lgu_42"
-      "12.5"           → "lgu_12_5"
+      2. If the value looks like a float with a .0 suffix, strip it
+      3. Transliterate to ASCII: đ/Đ -> d/D, then strip combining accents (NFKD)
+      4. Strip leading/trailing whitespace
+      5. Replace any character that is not alphanumeric or underscore with underscore
+      6. Collapse consecutive underscores to a single one
+      7. Strip leading/trailing underscores
+      8. Prefix with 'lgu_' so the name never starts with a digit
     """
     s = str(name)
-    # If the string representation ends with '.0', treat as integer
     if re.fullmatch(r"-?\d+\.0", s):
         s = s[:-2]
+
+    # đ/Đ have no Unicode decomposition, so NFKD alone would drop them
+    s = s.replace("đ", "d").replace("Đ", "D")
+    s = unicodedata.normalize("NFKD", s)
+    s = "".join(ch for ch in s if not unicodedata.combining(ch))
+
     s = s.strip()
     s = re.sub(r"[^A-Za-z0-9_]", "_", s)
     s = re.sub(r"_+", "_", s)
