@@ -80,6 +80,8 @@ else:
 
 # Equatorial Guinea = ['Bioko Norte', 'Litoral']
 
+# Nigeria = ['Abia', 'Adamawa', 'Akwa lbom', 'Anambra', 'Bauchi', 'Bayelsa', 'Borno', 'Cross River', 'Delta', 'Ebonyi', 'Edo', 'Enugu', 'Federal Capital Territory', 'Gombe', 'Imo', 'Jigawa', 'Kaduna', 'Kano', 'Katsina', 'Kebbi', 'Kogi', 'Kwara', 'Lagos', 'Nassarawa', 'Niger', 'Ogun', 'Ondo', 'Osun', 'Oyo', 'Plateau', 'Rivers', 'Sokoto', 'Taraba', 'Yobe', 'Zamfara']
+
 # COMMAND ----------
 
 # CONFIGURATION
@@ -98,7 +100,7 @@ MAPBOX_ACCESS_TOKEN = ""
 MAPBOX_MODE = "driving"
 
 POTENTIAL_TYPE = "grid"  # "grid" or "kmeans"
-GRID_SPACING = 0.03
+GRID_SPACING = 0.1       # (0.1 for [India, Ethiopia, Nigeria], 0.03 for rest)
 N_CLUSTERS = 100
 
 TARGET_NEW_FACILITIES = 50

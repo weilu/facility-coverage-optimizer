@@ -244,8 +244,18 @@ for adm_level1, distance_meters in transform_combinations:
             row["LGU"] for row in h3_lgu_sdf.select("LGU").distinct().collect()
         )
 
-        name_map = {lgu: sanitize_col_name(lgu) for lgu in lgu_names_raw}
-        lgu_col_names = [name_map[lgu] for lgu in lgu_names_raw]
+        # Build sanitized column names with _1, _2, ... suffixes for duplicates
+        name_map = {}
+        col_name_counts = {}
+        lgu_col_names = []
+        for lgu in lgu_names_raw:
+            base = sanitize_col_name(lgu)
+            col_name_counts[base] = col_name_counts.get(base, 0) + 1
+            if col_name_counts[base] == 1:
+                name_map[lgu] = base
+            else:
+                name_map[lgu] = f"{base}_{col_name_counts[base]}"
+            lgu_col_names.append(name_map[lgu])
 
         print(f"  {len(lgu_names_raw)} LGUs -> {_lgu_h3_count:,} H3 cells mapped")
 
